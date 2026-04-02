@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Donate</title>
+    <style>
+        body { background: #0f0f0f; color: #fff; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; }
+        .card { background: #1a1a1a; padding: 40px; border-radius: 30px; box-shadow: 0 0 50px rgba(0, 255, 136, 0.2); width: 320px; text-align: center; border: 1px solid #333; }
+        h1 { color: #00ff88; font-size: 24px; text-transform: uppercase; letter-spacing: 2px; }
+        input { width: 100%; padding: 15px; margin: 10px 0; background: #252525; border: 2px solid #333; border-radius: 12px; color: white; font-size: 16px; box-sizing: border-box; transition: 0.3s; }
+        input:focus { border-color: #00ff88; outline: none; box-shadow: 0 0 10px rgba(0, 255, 136, 0.3); }
+        .btn-buy { width: 100%; padding: 20px; margin-top: 20px; background: linear-gradient(45deg, #00c853, #b2ff59); border: none; border-radius: 15px; color: #000; font-size: 22px; font-weight: 800; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .btn-buy:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 25px rgba(0, 255, 136, 0.4); }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>ДОНАТ СЕРВЕРУ</h1>
+    <input type="text" id="nickname" placeholder="Твой ник в Minecraft">
+    <input type="number" id="amount" placeholder="Сумма доната (руб)">
+    <button class="btn-buy" onclick="sendPayment()">ОПЛАТИТЬ</button>
+</div>
+
+<!-- Подключаем библиотеку MD5 для создания подписи платежа -->
+<script src="https://cloudflare.com"></script>
+
+<script>
+function sendPayment() {
+    // ВАЖНО: ВСТАВЬ СВОИ ДАННЫЕ НИЖЕ
+    const merchant_id = 'ВСТАВЬ_СВОЙ_ID_ТУТ'; 
+    const secret_key  = 'ВСТАВЬ_СВОЙ_СЕКРЕТНЫЙ_КЛЮЧ_ТУТ';
+
+    const nick = document.getElementById('nickname').value;
+    const amount = document.getElementById('amount').value;
+    const pay_id = Date.now(); // Уникальный ID заказа
+    const currency = 'RUB';
+
+    if (!nick || !amount || amount < 10) {
+        alert("Введи ник и сумму от 10 руб!");
+        return;
+    }
+
+    // Создаем подпись для AnyPay: md5(merchant_id:amount:pay_id:currency:secret_key)
+    const signStr = `${merchant_id}:${amount}:${pay_id}:${currency}:${secret_key}`;
+    const sign = CryptoJS.MD5(signStr).toString();
+
+    // Ссылка-редирект на страницу оплаты
+    const paymentUrl = `https://anypay.io{merchant_id}&amount=${amount}&pay_id=${pay_id}&currency=${currency}&sign=${sign}&desc=Донат для ${nick}`;
+
+    // Перенаправляем игрока
+    window.location.href = paymentUrl;
+}
+</script>
+
+</body>
+</html>
